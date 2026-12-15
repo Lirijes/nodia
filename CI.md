@@ -7,51 +7,37 @@ Den här filen tar upp det som skiljer sig, främst **Lovable**.
 
 ## Flödet
 
+Inga manuella steg behövs:
+
 1. Pusha en branch som heter `feature/<något>` (eller låt Lovable pusha till `feature/lovable`).
-2. **Auto PR** skapar en **draft-PR** mot `main` (om ingen öppen PR finns).
-3. **Frontend CI** och **Sensitive change gate** körs på PR:en vid varje push.
-4. Markera PR:en **Ready for review** → **Auto-merge** slås på (squash).
-5. GitHub mergar automatiskt när alla obligatoriska kontroller är gröna.
-6. **Sync Lovable branch** mergar `main` tillbaka in i `feature/lovable`.
+2. **Auto PR** skapar en PR mot `main` (om ingen öppen PR finns) och slår på
+   **auto-merge** (squash).
+3. **Frontend CI** körs på PR:en vid varje push.
+4. GitHub mergar automatiskt när CI är grön.
+5. **Sync Lovable branch** mergar `main` tillbaka in i `feature/lovable`.
+
+**Undantag:** en PR som ändrar `.github/workflows/**` mergas manuellt när CI är grön
+(appen saknar behörigheten _Workflows_).
 
 Direkt push, force push och radering av `main` blockeras av rulesetet
 `main-protection`. Inga undantag finns – inte för admin, Lovable eller appen.
 
 ## Workflows
 
-| Fil                       | Händelse                                                                         | Gör                                                                   |
-| ------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `ci.yml`                  | PR mot `main`, push till `main`                                                  | `npm ci`, typecheck, lint, test (Vitest), build                       |
-| `auto-pr.yml`             | push till `feature/**`                                                           | skapar draft-PR om ingen finns och branchen har ändringar             |
-| `auto-merge.yml`          | `pull_request_target`: opened, reopened, ready_for_review, converted_to_draft    | slår på/av auto-merge (squash); aldrig för forkar                     |
-| `sensitive-gate.yml`      | `pull_request_target`: opened, reopened, synchronize, edited, labeled, unlabeled | spärr för känsliga ändringar                                          |
-| `sync-lovable-branch.yml` | push till `main`, manuellt                                                       | mergar `main` in i `feature/lovable` (merge commit, ingen force push) |
+| Fil                       | Händelse                        | Gör                                                                     |
+| ------------------------- | ------------------------------- | ----------------------------------------------------------------------- |
+| `ci.yml`                  | PR mot `main`, push till `main` | `npm ci`, typecheck, lint, test (Vitest), build                         |
+| `auto-pr.yml`             | push till `feature/**`          | skapar PR om ingen finns och branchen har ändringar; slår på auto-merge |
+| `sync-lovable-branch.yml` | push till `main`, manuellt      | mergar `main` in i `feature/lovable` (merge commit, ingen force push)   |
 
 ## Obligatoriska kontroller
 
-| Check                           | Workflow             |
-| ------------------------------- | -------------------- |
-| `Typecheck, lint, test & build` | `ci.yml`             |
-| `Sensitive change gate`         | `sensitive-gate.yml` |
+| Check                           | Workflow |
+| ------------------------------- | -------- |
+| `Typecheck, lint, test & build` | `ci.yml` |
 
-## Känsliga ändringar
-
-`Sensitive change gate` blir röd tills en människa med rollen admin/maintain sätter
-etiketten `approved-sensitive`. Godkännandet blir ogiltigt vid varje ny push. Reglerna
-är desamma som i `NodiaApi/CI.md`. Sökvägar i detta repo:
-
-- autentisering, sessioner och route-skydd: `src/lib/auth.tsx`, `supabase.ts`, `api.ts`,
-  `workspace-context.tsx`, `workspaces.ts`, `src/router.tsx`, `src/routes/login.tsx`,
-  `signup.tsx`, `src/components/workspace/auth-layout.tsx`
-- databas: `supabase/**`, `drizzle/**`
-- beroenden: `package.json`, `package-lock.json`, `.npmrc`
-- bygg- och kvalitetskonfiguration: `vite.config.ts`, `vitest.config.ts`,
-  `eslint.config.js`, `tsconfig*.json`, `index.html`
-- miljövariabler: `.env*`
-- CI: `.github/**`
-
-Lovable ändrar ofta `package.json`/`package-lock.json`. Sådana Lovable-PR:er kräver
-alltså manuellt godkännande, och det är avsiktligt.
+PR:er granskas inte manuellt – se avsnittet om säkerhet i `NodiaApi/CI.md`. Även
+Lovable-PR:er mergas automatiskt när CI är grön.
 
 ## Lovable
 
@@ -59,13 +45,13 @@ Lovable synkar mot **en** branch åt gången. Den branchen ska vara `feature/lov
 aldrig `main`.
 
 ```
-Lovable ⇄ feature/lovable ──(draft-PR, CI, gate, auto-merge)──▶ main
+Lovable ⇄ feature/lovable ──(PR, CI, auto-merge)──▶ main
               ▲                                                  │
               └──────────── Sync Lovable branch (merge) ─────────┘
 ```
 
-- Varje Lovable-push till `feature/lovable` öppnar (eller uppdaterar) en draft-PR.
-  Markera den _Ready for review_ när ändringarna ska till `main`.
+- Varje Lovable-push till `feature/lovable` öppnar (eller uppdaterar) en PR med
+  auto-merge. Den mergas till `main` så fort CI är grön.
 - Efter squash-mergen mergar `sync-lovable-branch.yml` in `main` i `feature/lovable`
   med en vanlig merge commit. Ingen historik skrivs om, så Lovable påverkas inte, och
   nästa Lovable-PR innehåller bara nya ändringar. Synken sker också när andra
@@ -80,7 +66,7 @@ Lovable ⇄ feature/lovable ──(draft-PR, CI, gate, auto-merge)──▶ main
    branchen). Finns den redan på GitHub: välj den.
 2. Byt till `feature/lovable`. Lovable börjar direkt redigera och synka den branchen.
 3. Gör en liten ändring i Lovable och kontrollera att commiten hamnar på
-   `feature/lovable` (inte `main`) och att en draft-PR skapas.
+   `feature/lovable` (inte `main`) och att en PR skapas.
 
 Du kan inte byta branch medan Lovable redigerar projektet.
 
@@ -108,7 +94,7 @@ Du kan inte byta branch medan Lovable redigerar projektet.
 ## Inställningar att göra i GitHub (nodia)
 
 Gör först steg 1–3 i `NodiaApi/CI.md` (appen skapas en gång och installeras på båda
-repona; variabel, secret och etikett läggs in i **detta** repo också). Sedan:
+repona; variabel, secret och säkerhetsinställningar görs i **detta** repo också). Sedan:
 
 1. **Settings → General → Pull Requests**
    - ☐ Allow merge commits · ☑ Allow squash merging · ☐ Allow rebase merging
@@ -132,6 +118,6 @@ repona; variabel, secret och etikett läggs in i **detta** repo också). Sedan:
    Kontrollera att _Bypass list_ är tom och _Enforcement status_ är _Active_ för båda.
 
 6. **Verifiera** som i `NodiaApi/CI.md` och dessutom:
-   - en Lovable-ändring ger en draft-PR från `feature/lovable`
+   - en Lovable-ändring ger en PR från `feature/lovable` med auto-merge
    - efter merge körs _Sync Lovable branch_ och `feature/lovable` finns kvar
    - försök radera `feature/lovable` på GitHub → ska nekas
