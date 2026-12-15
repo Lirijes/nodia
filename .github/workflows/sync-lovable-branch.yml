@@ -8,7 +8,7 @@
 # - Vid konflikt pushas ingenting; synka då manuellt (se CI.md).
 # - Ändringar i .github/workflows kan inte pushas av appen (den saknar avsiktligt
 #   behörigheten "Workflows"); sådana synkar görs manuellt.
-# - Pushen görs med appens token så att CI och Sensitive change gate körs om på en
+# - Pushen görs med appens token så att CI körs om på en
 #   öppen Lovable-PR. Lovable hämtar merge-commiten automatiskt.
 # - Checkar ut feature/lovable enbart för att göra en git-merge. Ingen kod i
 #   repot exekveras (inga npm-skript, inga byggsteg).
