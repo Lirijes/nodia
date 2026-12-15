@@ -33,11 +33,13 @@ function KnowledgeBaseList({ workspace }: { workspace: Workspace }) {
 
   return (
     <Page>
+      {/* Knappen ligger ALLTID här – även under laddning, vid fel och i tomt läge – så att
+          den aldrig flyttas (då skulle en öppen dialog tappa sin knapp och stängas). */}
       <PageHeader
         eyebrow="Nodia"
         title="Knowledge"
         description="Collect and manage your company's documents in knowledge bases."
-        actions={knowledgeBases.status === "ready" && knowledgeBases.data.length > 0 && newButton}
+        actions={newButton}
       />
 
       <div className="mt-6">
@@ -62,8 +64,7 @@ function KnowledgeBaseList({ workspace }: { workspace: Workspace }) {
             <EmptyState
               icon={Library}
               title="No knowledge bases yet"
-              description="Create a knowledge base to start collecting your company's documents."
-              action={newButton}
+              description="Use “New knowledge base” to start collecting your company's documents."
             />
           </Panel>
         )}

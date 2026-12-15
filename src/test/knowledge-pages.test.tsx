@@ -219,7 +219,57 @@ describe("Knowledge bases", () => {
     renderApp("/knowledge");
 
     expect(await screen.findByText("No knowledge bases yet")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "New knowledge base" })).toHaveLength(1);
+  });
+
+  it("shows exactly one create button when knowledge bases exist", async () => {
+    mockApi({ [`GET ${KB_BASE}`]: ok([kb("kb1", "Policies")]) });
+
+    renderApp("/knowledge");
+
+    await screen.findByRole("link", { name: "Policies" });
+    expect(screen.getAllByRole("button", { name: "New knowledge base" })).toHaveLength(1);
+  });
+
+  it("offers the create button while the list is still loading", async () => {
+    mockApi({ [`GET ${KB_BASE}`]: () => new Promise(() => {}) });
+
+    renderApp("/knowledge");
+
+    await screen.findByRole("status", { name: "Loading knowledge bases" });
     expect(screen.getByRole("button", { name: "New knowledge base" })).toBeInTheDocument();
+  });
+
+  it("keeps the create dialog open when the list finishes loading", async () => {
+    let resolveList!: (value: KnowledgeBase[]) => void;
+    mockApi({ [`GET ${KB_BASE}`]: () => new Promise<KnowledgeBase[]>((r) => (resolveList = r)) });
+    renderApp("/knowledge");
+    await screen.findByRole("status", { name: "Loading knowledge bases" });
+
+    fireEvent.click(screen.getByRole("button", { name: "New knowledge base" }));
+    await screen.findByLabelText("Name");
+    await act(async () => resolveList([]));
+
+    expect(await screen.findByText("No knowledge bases yet")).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toBeInTheDocument();
+  });
+
+  it("still lets the user create a knowledge base when the list could not be loaded", async () => {
+    mockApi({
+      [`GET ${KB_BASE}`]: fail(503),
+      [`POST ${KB_BASE}`]: ok(kb("new", "Policies")),
+      [`GET ${KB_BASE}/new`]: ok(kb("new", "Policies")),
+      [`GET ${KB_BASE}/new/documents`]: ok([]),
+    });
+    renderApp("/knowledge");
+    expect(await screen.findByText("Could not load knowledge bases")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "New knowledge base" }));
+    fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "Policies" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create knowledge base" }));
+
+    expect(await screen.findByRole("heading", { name: "Policies" })).toBeInTheDocument();
+    expect(callsTo("POST", KB_BASE)).toHaveLength(1);
   });
 
   it("shows a loading state and then an error with retry", async () => {
