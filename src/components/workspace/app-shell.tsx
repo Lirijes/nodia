@@ -35,8 +35,7 @@ import { CreateWorkspaceForm } from "./create-workspace-form";
 import { useAuth } from "@/lib/auth";
 import { useWorkspace } from "@/lib/workspace-context";
 
-// Menyn visar bara det som är byggt. Playground, Tools & Integrations, Workflows och
-// Execution logs döljs tills funktionerna finns (sidorna ligger kvar i router.tsx).
+// Menyn visar bara funktioner som är byggda. Nya sektioner läggs till här när de finns.
 export const nav = [
   { group: "Workspace", items: [{ to: "/", label: "Overview", icon: LayoutGrid }] },
   { group: "Build", items: [{ to: "/knowledge", label: "Knowledge", icon: Library }] },

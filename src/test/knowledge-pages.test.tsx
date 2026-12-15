@@ -180,6 +180,15 @@ describe("Navigation", () => {
     expect(screen.queryByText("Search workspace")).toBeNull();
     expect(screen.queryByText(/this month/)).toBeNull();
   });
+
+  it.each(["/playground", "/tools", "/workflows", "/logs"])(
+    "shows 'Page not found' for the removed page %s",
+    async (path) => {
+      renderApp(path);
+
+      expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    },
+  );
 });
 
 // --- Kunskapsbaser -------------------------------------------------------------

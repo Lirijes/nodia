@@ -6,12 +6,8 @@ import { FullPageError, FullPageLoader } from "@/components/workspace/full-page-
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import HomePage from "@/routes/index";
-import PlaygroundPage from "@/routes/playground";
 import KnowledgePage from "@/routes/knowledge";
 import KnowledgeBasePage from "@/routes/knowledge-base";
-import ToolsPage from "@/routes/tools";
-import WorkflowsPage from "@/routes/workflows";
-import LogsPage from "@/routes/logs";
 import SettingsPage from "@/routes/settings";
 import DesignSystemPage from "@/routes/design-system";
 import LoginPage from "@/routes/login";
@@ -25,25 +21,9 @@ const pageMetadata: Record<string, { title: string; description: string }> = {
     title: "Overview — Nodia",
     description: "Recent activity, executions, models and knowledge in your workspace.",
   },
-  "/playground": {
-    title: "Playground — Nodia",
-    description: "Test models with prompts, parameters and token cost.",
-  },
   "/knowledge": {
     title: "Knowledge — Nodia",
     description: "Collect and manage your company's documents in knowledge bases.",
-  },
-  "/tools": {
-    title: "Tools & Integrations — Nodia",
-    description: "Connect integrations, tools and MCP servers.",
-  },
-  "/workflows": {
-    title: "Workflows — Nodia",
-    description: "Automated AI workflows, triggers and runs.",
-  },
-  "/logs": {
-    title: "Execution logs — Nodia",
-    description: "Every AI execution with steps, tokens and cost.",
   },
   "/settings": {
     title: "Settings — Nodia",
@@ -180,12 +160,8 @@ export const appRoutes: RouteObject[] = [
         element: <RequireWorkspace />,
         children: [
           { path: "/", element: <HomePage /> },
-          { path: "/playground", element: <PlaygroundPage /> },
           { path: "/knowledge", element: <KnowledgePage /> },
           { path: "/knowledge/:knowledgeBaseId", element: <KnowledgeBasePage /> },
-          { path: "/tools", element: <ToolsPage /> },
-          { path: "/workflows", element: <WorkflowsPage /> },
-          { path: "/logs", element: <LogsPage /> },
           { path: "/settings", element: <SettingsPage /> },
           { path: "/design-system", element: <DesignSystemPage /> },
         ],
