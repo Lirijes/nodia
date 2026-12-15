@@ -8,6 +8,7 @@ Each page stays in its own file in this directory and is imported by that table.
 | `index.tsx` | `/` |
 | `playground.tsx` | `/playground` |
 | `knowledge.tsx` | `/knowledge` |
+| `knowledge-base.tsx` | `/knowledge/:knowledgeBaseId` |
 | `tools.tsx` | `/tools` |
 | `workflows.tsx` | `/workflows` |
 | `logs.tsx` | `/logs` |

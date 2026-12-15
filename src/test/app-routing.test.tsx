@@ -22,6 +22,13 @@ describe("App routing", () => {
     expect(matches?.at(-1)?.route.path).toBe(path);
   });
 
+  it("matches a knowledge base page", () => {
+    const matches = matchRoutes(appRoutes, "/knowledge/kb-123");
+
+    expect(matches?.at(-1)?.route.path).toBe("/knowledge/:knowledgeBaseId");
+    expect(matches?.at(-1)?.params).toEqual({ knowledgeBaseId: "kb-123" });
+  });
+
   it("falls back to not found for unknown paths", () => {
     const matches = matchRoutes(appRoutes, "/missing");
 

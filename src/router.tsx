@@ -8,6 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import HomePage from "@/routes/index";
 import PlaygroundPage from "@/routes/playground";
 import KnowledgePage from "@/routes/knowledge";
+import KnowledgeBasePage from "@/routes/knowledge-base";
 import ToolsPage from "@/routes/tools";
 import WorkflowsPage from "@/routes/workflows";
 import LogsPage from "@/routes/logs";
@@ -30,7 +31,7 @@ const pageMetadata: Record<string, { title: string; description: string }> = {
   },
   "/knowledge": {
     title: "Knowledge — Nodia",
-    description: "Manage knowledge bases and documents used for retrieval.",
+    description: "Collect and manage your company's documents in knowledge bases.",
   },
   "/tools": {
     title: "Tools & Integrations — Nodia",
@@ -69,7 +70,8 @@ const pageMetadata: Record<string, { title: string; description: string }> = {
 function PageMetadata() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const metadata = pageMetadata[pathname];
+    // Undersidor (t.ex. /knowledge/:id) använder sin sektions metadata.
+    const metadata = pageMetadata[pathname] ?? pageMetadata[`/${pathname.split("/")[1] ?? ""}`];
     if (!metadata) return;
     document.title = metadata.title;
     document
@@ -180,6 +182,7 @@ export const appRoutes: RouteObject[] = [
           { path: "/", element: <HomePage /> },
           { path: "/playground", element: <PlaygroundPage /> },
           { path: "/knowledge", element: <KnowledgePage /> },
+          { path: "/knowledge/:knowledgeBaseId", element: <KnowledgeBasePage /> },
           { path: "/tools", element: <ToolsPage /> },
           { path: "/workflows", element: <WorkflowsPage /> },
           { path: "/logs", element: <LogsPage /> },
