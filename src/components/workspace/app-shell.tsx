@@ -3,13 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import {
   LayoutGrid,
-  FlaskConical,
   Library,
-  Plug,
-  Workflow,
-  ScrollText,
   Settings,
-  Search,
   Menu,
   ChevronsUpDown,
   BookOpen,
@@ -36,28 +31,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Kbd } from "./data";
 import { CreateWorkspaceForm } from "./create-workspace-form";
 import { useAuth } from "@/lib/auth";
 import { useWorkspace } from "@/lib/workspace-context";
 
+// Menyn visar bara funktioner som är byggda. Nya sektioner läggs till här när de finns.
 export const nav = [
-  {
-    group: "Workspace",
-    items: [
-      { to: "/", label: "Overview", icon: LayoutGrid },
-      { to: "/playground", label: "Playground", icon: FlaskConical },
-    ],
-  },
-  {
-    group: "Build",
-    items: [
-      { to: "/knowledge", label: "Knowledge", icon: Library },
-      { to: "/tools", label: "Tools & Integrations", icon: Plug },
-      { to: "/workflows", label: "Workflows", icon: Workflow },
-    ],
-  },
-  { group: "Observe", items: [{ to: "/logs", label: "Execution logs", icon: ScrollText }] },
+  { group: "Workspace", items: [{ to: "/", label: "Overview", icon: LayoutGrid }] },
+  { group: "Build", items: [{ to: "/knowledge", label: "Knowledge", icon: Library }] },
 ] as const;
 
 const footerNav = [
@@ -264,16 +245,8 @@ function TopBar({ path, onMenu }: { path: string; onMenu: () => void }) {
         <span className="hidden text-subtle-foreground sm:inline">/</span>
         <span className="truncate font-medium text-foreground">{current?.label ?? "Page"}</span>
       </nav>
+      {/* Sök och kostnadsuppföljning döljs tills de finns på riktigt. */}
       <div className="ml-auto flex items-center gap-2">
-        <button className="hidden h-7 w-56 items-center gap-2 rounded-md border border-border bg-surface px-2 text-xs text-subtle-foreground shadow-xs hover:border-border-strong md:flex">
-          <Search className="size-3.5" />
-          <span className="flex-1 text-left">Search workspace</span>
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
-        </button>
-        <span className="hidden font-mono text-2xs text-muted-foreground sm:inline">
-          $4.12 / $25 this month
-        </span>
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label="Account"
