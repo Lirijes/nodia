@@ -25,18 +25,22 @@ Direkt push, force push och radering av `main` blockeras av rulesetet
 
 ## Workflows
 
-| Fil                         | Händelse                        | Gör                                                                     |
-| --------------------------- | ------------------------------- | ----------------------------------------------------------------------- |
-| `ci.yml`                    | PR mot `main`, push till `main` | `npm ci`, typecheck, lint, test (Vitest), build                         |
-| `auto-pr.yml`               | push till `feature/**`          | skapar PR om ingen finns och branchen har ändringar; slår på auto-merge |
-| `sync-lovable-branch.yml`   | push till `main`, manuellt      | mergar `main` in i `feature/lovable` (merge commit, ingen force push)   |
-| `dependabot-auto-merge.yml` | PR mot `main` från Dependabot   | auto-merge för patch/minor; major lämnas för granskning                 |
+| Fil                         | Händelse                        | Gör                                                                       |
+| --------------------------- | ------------------------------- | ------------------------------------------------------------------------- |
+| `ci.yml`                    | PR mot `main`, push till `main` | `npm ci`, `npm audit` (prod, high/critical), typecheck, lint, test, build |
+| `dependency-review.yml`     | PR mot `main`                   | stoppar PR:er som lägger till sårbara beroenden (high/critical)           |
+| `auto-pr.yml`               | push till `feature/**`          | skapar PR om ingen finns och branchen har ändringar; slår på auto-merge   |
+| `sync-lovable-branch.yml`   | push till `main`, manuellt      | mergar `main` in i `feature/lovable` (merge commit, ingen force push)     |
+| `dependabot-auto-merge.yml` | PR mot `main` från Dependabot   | auto-merge för patch/minor; major lämnas för granskning                   |
 
 ## Obligatoriska kontroller
 
-| Check                           | Workflow |
-| ------------------------------- | -------- |
-| `Typecheck, lint, test & build` | `ci.yml` |
+| Check                           | Workflow                |
+| ------------------------------- | ----------------------- |
+| `Typecheck, lint, test & build` | `ci.yml`                |
+| `Dependency review`             | `dependency-review.yml` |
+
+Beroendegranskningen (SCA) beskrivs i `NodiaApi/CI.md` under _Tredjepartsberoenden_.
 
 PR:er granskas inte manuellt – se avsnittet om säkerhet i `NodiaApi/CI.md`. Även
 Lovable-PR:er mergas automatiskt när CI är grön.
