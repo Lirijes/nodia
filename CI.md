@@ -16,19 +16,21 @@ Inga manuella steg behövs:
 4. GitHub mergar automatiskt när CI är grön.
 5. **Sync Lovable branch** mergar `main` tillbaka in i `feature/lovable`.
 
-**Undantag:** en PR som ändrar `.github/workflows/**` mergas manuellt när CI är grön
-(appen saknar behörigheten _Workflows_).
+**Dependabot-PR:er:** patch- och minor-uppdateringar får auto-merge och mergas när
+CI är grön. Major-uppdateringar ligger kvar för granskning. Detaljer och skydd finns
+i avsnittet _Dependabot_ i `NodiaApi/CI.md`.
 
 Direkt push, force push och radering av `main` blockeras av rulesetet
 `main-protection`. Inga undantag finns – inte för admin, Lovable eller appen.
 
 ## Workflows
 
-| Fil                       | Händelse                        | Gör                                                                     |
-| ------------------------- | ------------------------------- | ----------------------------------------------------------------------- |
-| `ci.yml`                  | PR mot `main`, push till `main` | `npm ci`, typecheck, lint, test (Vitest), build                         |
-| `auto-pr.yml`             | push till `feature/**`          | skapar PR om ingen finns och branchen har ändringar; slår på auto-merge |
-| `sync-lovable-branch.yml` | push till `main`, manuellt      | mergar `main` in i `feature/lovable` (merge commit, ingen force push)   |
+| Fil                         | Händelse                        | Gör                                                                     |
+| --------------------------- | ------------------------------- | ----------------------------------------------------------------------- |
+| `ci.yml`                    | PR mot `main`, push till `main` | `npm ci`, typecheck, lint, test (Vitest), build                         |
+| `auto-pr.yml`               | push till `feature/**`          | skapar PR om ingen finns och branchen har ändringar; slår på auto-merge |
+| `sync-lovable-branch.yml`   | push till `main`, manuellt      | mergar `main` in i `feature/lovable` (merge commit, ingen force push)   |
+| `dependabot-auto-merge.yml` | PR mot `main` från Dependabot   | auto-merge för patch/minor; major lämnas för granskning                 |
 
 ## Obligatoriska kontroller
 
