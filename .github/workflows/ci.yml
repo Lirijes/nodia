@@ -39,6 +39,14 @@ jobs:
       - name: Install dependencies (npm ci)
         run: npm ci
 
+      # SCA: stoppar bygget om produktionsberoendena (även transitiva) har en känd
+      # sårbarhet med allvarlighetsgrad high eller critical. Utvecklingsverktyg
+      # (--omit=dev) hamnar aldrig i appen och bevakas av Dependabot i stället.
+      # Ett nytt larm kan göra en orelaterad PR röd; åtgärda då beroendet
+      # (Dependabot skapar ofta en PR) i stället för att stänga av steget.
+      - name: Audit dependencies (high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Typecheck
         run: npm run typecheck
 
